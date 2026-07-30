@@ -1,0 +1,299 @@
+// Online C++ compiler to run C++ program online
+#include <iostream> // Importing inpuut output stream
+#include <time.h> // Imports function related to time - clocok () : used to measure how long an algorithm takes
+using namespace std;
+
+void displayArr (int a[], int size){ // no return type, displaying arrays; a[] of elements - size
+    for (int i = 0; i < size; i ++) // loop 
+    cout << a[i] << " "; 
+    cout << endl;
+}
+
+//declaring a function beforehand to define it later. If not declare early the code might have error while the main function tries to call it.
+void sortMenu(int a[], int size, bool &sorted); 
+void searchMenu(int a[], int size, bool sorted);
+
+void selectionSort(int a[], int size);
+
+int partition(int a[], int low, int high);
+void quickSort(int a[], int low, int high);
+
+void merge(int a[], int low, int mid, int high);
+void mergeSort(int a[], int low, int high);
+
+int binarySearch(int a[], int size, int target);
+int interpolationSearch(int a[], int size, int target);
+
+int main() { 
+    int i;
+    int size ;
+    cout << "Enter number of records: ";
+    cin >> size;
+    int *a = new int[size];
+    
+    srand (100); // as every group member uses the same seed, everyone gets the same sequence so that the comparision of runtime calculation is fair.
+    
+    for (i = 0; i < size; i ++){ //loop
+        a[i] = rand() % 10000; // ensuring every generated number is between 0 - 9999
+    }  
+    bool isSorted = false; // initially array is not stored so false is correct, and later after sorting it changes to true preventing binary search from running on unsorted data. 
+
+    cout << endl;
+    cout << "Sorting and Searching Algorithms \n";
+    cout << size << " random values are generated.\n";
+ 
+    do { //atleast executes once for at least exiting the console
+        //Menu printing
+        cout << "\n--- Main Menu ---\n";
+        cout << "A. Display All Records\n";
+        cout << "B. Sort Records\n";
+        cout << "C. Search for Number\n";
+        cout << "D. Exit Application\n";
+        cout << "Enter your choice: ";
+ 
+        char choice; //variable choice is capable to store a character value in it.
+        cin >> choice; // takes user input
+        choice = toupper(choice);
+ 
+        switch (choice){ 
+            case 'A': //If user provides the input A, the program returns all the generated elements.
+                cout << "\n--- All Records ---\n";
+                displayArr(a, size);
+                break;
+            case 'B': //If user provides the input B, the program returns the sort menu.
+                sortMenu(a, size, isSorted);
+                break;
+            case 'C': //If user provides the input C, the program returns the search menu.
+                searchMenu(a, size, isSorted);
+                break;
+            case 'D': //If user provides the input D, the program exists.
+                cout << "\nExiting application. Goodbye!\n";
+                break;
+            default: //When user provides anything except A, B, C, D.
+                cout << "\nInvalid option. Please try again.\n";
+        }
+ 
+        if (choice == 'D') break; //exits the program 
+ 
+    } while (true);
+        
+    return 0; //program finished successfully
+}
+
+
+//Sorting Algorithms:
+//1. Selection Sort - Varen B.Rauniyar
+void selectionSort(int a[], int size){ 
+    int i, j, minIndex, temp; // i is the current position where smallest element is kept, j is the searching position, minIndex stores the position of smallest value found, temp is used during swapping. 
+    for (i = 0; i < size - 1; i++){ //Outer loop, stops at the second last as the last element will be automatically correct.
+        minIndex = i; //assuming the current element is the smallest.
+        //Checking if the assumption is wrong: 
+        for (j = i + 1; j < size; j++){ //Inner loop 
+            if (a[j] < a[minIndex]){ //Searching for a smaller number
+                minIndex = j; //if true, update
+            }
+        }
+        temp = a[minIndex];
+        a[minIndex] = a[i];
+        a[i] = temp;
+    }
+}
+
+//2.Quick Sort - Rachana Tiwari - consists of two functions
+int partition(int a[], int low, int high){ //partition function arranges the array around a pivot 
+    int pivot = a[high]; //use the last element as the pivot
+    int i = low - 1; //initially -1 as no smaller element was found then no element placed.
+    int temp;
+ 
+    for (int j = low; j < high; j++){ //loop 
+        if (a[j] < pivot){ //no comparision of pivot itself, it just ask if the current number is smaller than pivot
+            i++;
+            temp = a[i];
+            a[i] = a[j];
+            a[j] = temp;
+        }
+    }
+    temp = a[i + 1]; 
+    a[i + 1] = a[high];
+    a[high] = temp;
+ 
+    return i + 1; 
+}
+ 
+void quickSort(int a[], int low, int high){ //quicksort function repeatedly divides the array into smaller parts until everything is sorted.
+    if (low < high){ //does sorting
+        int pi = partition(a, low, high); //partition returns, 
+        quickSort(a, low, pi - 1); //recursive call 1, sorts the left side
+        quickSort(a, pi + 1, high); //recursive call 2, sorts the right side
+    }
+}
+
+//3.Merge Sort - Mandipa Lamsal - divides and merge 
+void merge(int a[], int low, int mid, int high){
+    int n1 = mid - low + 1; //Calculates how many elements are in left half
+    int n2 = high - mid; //Calculates how many elements are in right half
+    int *left = new int[n1];
+    int *right = new int[n2];
+ 
+    for (int i = 0; i < n1; i++) left[i] = a[low + i]; //Copy left side
+    for (int j = 0; j < n2; j++) right[j] = a[mid + 1 + j]; //copy right side
+ 
+    int i = 0, j = 0, k = low; //Current element in left, right and original array
+ 
+    while (i < n1 && j < n2){ //Keeps comparing when both left and right side still has elements
+        if (left[i] <= right[j]){
+            a[k] = left[i];
+            i++; //moves to next left element
+        } else {
+            a[k] = right[j];
+            j++; //moves to next right element
+        }
+        k++; // moves to next position in original array
+    }
+    while (i < n1){ //remaining left element
+        a[k] = left[i];
+        i++;
+        k++;
+    }
+    while (j < n2){ //remaining right element
+        a[k] = right[j];
+        j++;
+        k++;
+
+    }
+}
+ 
+void mergeSort(int a[], int low, int high){
+    if (low < high){ 
+        int mid = (low + high) / 2;
+        mergeSort(a, low, mid); // Sort left
+        mergeSort(a, mid + 1, high); //sort right
+        merge(a, low, mid, high); //merges both together
+    }
+}
+
+//Searching Algorithms
+// Binary Search - Sudin Kumar Roka
+//Find the position of a given number inside a sorted array efficiently.
+int binarySearch(int a[], int size, int target){ //int a[] = sorted array, int target = number we want to find
+    int low = 0, high = size - 1, mid; //Variables created
+ 
+    while (low <= high){ //Continue searching as long as there is still a valid searching area.
+        mid = (low + high) / 2; //This calculates the middle index.
+        if (a[mid] == target){ //Checks: Is the middle element the number we need?
+            return mid;
+        } else if (a[mid] < target){ //The middle value is smaller than what we need.
+            low = mid + 1;
+        } else {
+            high = mid - 1;
+        }
+    }
+    return -1;
+}
+
+//Interpolation Search - Ruhani Maharjan - Interpolation Search calculates a smarter position.
+int interpolationSearch(int a[], int size, int target){ //Find the position of a target value in a sorted array by predicting its likely position.
+    int low = 0, high = size - 1, pos; //pos = The estimated position where the target might exist.
+ 
+    while (low <= high && target >= a[low] && target <= a[high]){ //(low <= high) The search area still exists. (target >= a[low]) The target should not be smaller than the smallest element. (target <= a[high]) The target should not be larger than the biggest element.
+        if (a[high] == a[low]){ //This checks whether all values in the current range are the same.
+            if (a[low] == target) return low; //If the repeated value is the target, return its position.
+            break;
+        }
+ 
+        pos = low + (((double)(high - low) / (a[high] - a[low])) * (target - a[low])); //Estimate where the target should be based on its value range.
+        
+        if (a[pos] == target){ //checks position
+            return pos;
+        } else if (a[pos] < target){ //if target is larger
+            low = pos + 1;
+        } else { //if target is samller
+            high = pos - 1;
+        }
+    }
+    return -1; //The value does not exist.
+}
+ 
+void sortMenu(int a[], int size, bool &sorted){
+    int choice;
+    clock_t start, end; //clock_t is a data type used to store processor clock ticks.
+    double timeTaken; //This is used to measure actual execution time of each algorithm.
+
+    //Sort Menu
+    cout << "\n--- Sort Records ---\n";
+    cout << "1. Selection Sort\n";
+    cout << "2. Quick Sort\n";
+    cout << "3. Merge Sort\n";
+    cout << "Enter your choice: ";
+    cin >> choice;
+ 
+    start = clock(); //start = clock() = This records the starting time.
+ 
+    switch (choice){
+        case 1:
+            selectionSort(a, size);
+            break;
+        case 2:
+            quickSort(a, 0, size - 1);
+            break;
+        case 3:
+            mergeSort(a, 0, size - 1);
+            break;
+        default:
+            cout << "Invalid choice.\n";
+            return;
+    }
+ 
+    end = clock(); //ending timer
+    timeTaken = double(end - start) / CLOCKS_PER_SEC * 1000;   // milliseconds
+ 
+    sorted = true;
+    cout << "\nSorted Records:\n";
+    displayArr(a, size);
+    cout << "Time taken: " << timeTaken << " ms\n";
+}
+ 
+void searchMenu(int a[], int size, bool sorted){
+    if (!sorted){
+        cout << "\nDataset is not sorted yet. Please sort the records first (Option B).\n";
+        return;
+    }
+ 
+    int choice, target, result;
+    clock_t start, end;
+    double timeTaken;
+
+    //Menu for searching number
+    cout << "\n--- Search for Number ---\n";
+    cout << "1. Binary Search\n";
+    cout << "2. Interpolation Search\n";
+    cout << "Enter your choice: ";
+    cin >> choice;
+ 
+    cout << "Enter the number to search for: ";
+    cin >> target;
+ 
+    start = clock();
+ 
+    switch (choice){
+        case 1:
+            result = binarySearch(a, size, target);
+            break;
+        case 2:
+            result = interpolationSearch(a, size, target);
+            break;
+        default:
+            cout << "Invalid choice.\n";
+            return;
+    }
+ 
+    end = clock();
+    timeTaken = double(end - start) / CLOCKS_PER_SEC * 1000;
+ 
+    if (result != -1){
+        cout << "Number " << target << " found at index " << result << ".\n";
+    } else {
+        cout << "Number " << target << " not found in the dataset.\n";
+    }
+    cout << "Time taken: " << timeTaken << " ms\n";
+} 
